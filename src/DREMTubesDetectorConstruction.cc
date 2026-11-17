@@ -33,6 +33,7 @@
 #include "G4GeometryManager.hh"
 #include "G4PhysicalVolumeStore.hh"
 #include "G4LogicalVolumeStore.hh"
+#include "G4Region.hh"
 #include "G4SolidStore.hh"
 #include "G4VisAttributes.hh"
 #include "G4Colour.hh"
@@ -1224,6 +1225,19 @@ G4VPhysicalVolume* DREMTubesDetectorConstruction::DefineVolumes() {
     if(!fTowerMapPath.empty() && G4Threading::IsMasterThread()){
         WriteTowerMap();
     }
+
+    // Region "Fibres" (fibre cores and claddings, S and C): lets the production cut be set
+    // in the fibres only with /run/setCutForRegion Fibres <cut>. Without that command the
+    // region uses the default cuts, i.e. the physics is unchanged.
+    auto fibreRegion = new G4Region("Fibres");
+    G4int nFibreLV = 0;
+    for (auto lv : *G4LogicalVolumeStore::GetInstance()) {
+        const G4String& n = lv->GetName();
+        if (n == "Core_S_fiber" || n == "Clad_S_fiber" || n == "Core_C_fiber" || n == "Clad_C_fiber") {
+            lv->SetRegion(fibreRegion); fibreRegion->AddRootLogicalVolume(lv); ++nFibreLV;
+        }
+    }
+    G4cout << "DREMTubes-> region Fibres with " << nFibreLV << " fibre core/cladding logical volumes" << G4endl;
 
     return fWorldPV;
 
