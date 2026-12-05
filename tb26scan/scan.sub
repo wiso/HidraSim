@@ -1,0 +1,33 @@
+# TB26 impact-point scan on the ICSC pods: icsc.sub (~/HidraSim-icsc/condor/icsc) with a per-job beam target.
+# Joblist lines: energy iE job nev tx ty  (tx, ty: cell centre on the front face, calorimeter frame, mm).
+#   condor_submit scan.sub tag=<tag> joblist=<file> build=<build> src=<src> macroargs="<common make_macro args>"
+if !defined build
+  build = /mnt/proof-tn/home/turra/HidraSim-tb26scan/build
+endif
+if !defined src
+  src = /mnt/proof-tn/home/turra/HidraSim-tb26scan
+endif
+if !defined particle
+  particle = e+
+endif
+if !defined physlist
+  physlist = FTFP_BERT
+endif
+if !defined macroargs
+  macroargs =
+endif
+outdir = /mnt/endor/storage_tmp/atlas/turra/hidra/sim/$(tag)
+executable = /mnt/proof-tn/home/turra/HidraSim-icsc/condor/icsc/icsc_job.sh
+arguments  = "$(energy) $(ie) $(job) $(nev) $(particle) $(physlist) $(outdir) $(macroargs) --target-x $(tx) --target-y $(ty)"
+transfer_input_files = $(build)/DREMTubes, $(build)/hidra_env.sh, $(src)/sampling/make_macro.py
+should_transfer_files = YES
+when_to_transfer_output = ON_EXIT
+initialdir = /mnt/proof-tn/home/turra/HidraSim/runs/condorlogs/$(tag)
+output     = sf_E$(energy)_$(job).out
+error      = sf_E$(energy)_$(job).err
+log        = icsc.$(ClusterId).log
+request_cpus   = 1
+request_memory = 2GB
++specialJob = True
+requirements = regexp("^workers-deployment-nodocker", Machine)
+queue energy, ie, job, nev, tx, ty from $(joblist)
