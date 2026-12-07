@@ -1,0 +1,26 @@
+# TB26 PMT shower-shape runs (tb26shape_*) on the ICSC pods, frozen copy of the tb26scan/scan.sub kit.
+# Joblist lines: energy iE job nev tx ty  (tx, ty: beam target on the front face, calorimeter frame, mm).
+#   condor_submit icsc_shape.sub tag=<tag> joblist=<file> macroargs="<common make_macro args>"
+if !defined build
+  build = /mnt/proof-tn/home/turra/HidraSim-tb26shape/build
+endif
+if !defined src
+  src = /mnt/proof-tn/home/turra/HidraSim-tb26shape
+endif
+particle = e+
+physlist = FTFP_BERT
+outdir = /mnt/endor/storage_tmp/atlas/turra/hidra/sim/$(tag)
+executable = $(src)/tb26shape/icsc_job.sh
+arguments  = "$(energy) $(ie) $(job) $(nev) $(particle) $(physlist) $(outdir) $(macroargs) --target-x $(tx) --target-y $(ty)"
+transfer_input_files = $(build)/DREMTubes, $(build)/hidra_env.sh, $(src)/sampling/make_macro.py
+should_transfer_files = YES
+when_to_transfer_output = ON_EXIT
+initialdir = /mnt/proof-tn/home/turra/HidraSim/runs/condorlogs/$(tag)
+output     = sf_E$(energy)_$(job).out
+error      = sf_E$(energy)_$(job).err
+log        = icsc.$(ClusterId).log
+request_cpus   = 1
+request_memory = 2GB
++specialJob = True
+requirements = regexp("^workers-deployment-nodocker", Machine)
+queue energy, ie, job, nev, tx, ty from $(joblist)
