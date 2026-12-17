@@ -98,6 +98,14 @@ class DREMTubesDetectorConstruction : public G4VUserDetectorConstruction {
         G4String GetFiberMapPath() const {return fFiberMapPath;};
         void SetTowerMapPath(const G4String& val) {fTowerMapPath=val;};
         G4String GetTowerMapPath() const {return fTowerMapPath;};
+        //Cherenkov-fibre optics options (/tbgeo/cherCladIndex, /tbgeo/cherAirGap)
+        void SetCherCladIndex(const G4double& val) {fCherCladIndex=val;};
+        G4double GetCherCladIndex() const {return fCherCladIndex;};
+        void SetCherAirGap(const G4double& val) {fCherAirGap=val;};
+        G4double GetCherAirGap() const {return fCherAirGap;};
+        //Beam-line material upstream of the calorimeter (/tbgeo/beamline/addSlab)
+        struct BeamLineSlab { G4String name, material; G4double z, thickness, halfx, halfy; };
+        void AddBeamLineSlab(const BeamLineSlab& b) {fBeamLine.push_back(b);};
 
 
 
@@ -151,6 +159,14 @@ class DREMTubesDetectorConstruction : public G4VUserDetectorConstruction {
         //
         G4String fFiberMapPath{""};
         G4String fTowerMapPath{""};
+
+        //Cherenkov-fibre cladding refractive index (core is 1.49): NA = sqrt(1.49^2 - n^2)
+        G4double fCherCladIndex{1.42};
+        //Air gap between C-fibre cladding and steel tube; 0 = no gap (cladding light is lost)
+        G4double fCherAirGap{0.};
+        //Beam-line slabs placed in the world (names get the prefix "BL_")
+        std::vector<BeamLineSlab> fBeamLine;
+        G4Material* fGapAirMaterial{nullptr};
 
 };
 

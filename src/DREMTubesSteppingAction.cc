@@ -121,7 +121,8 @@ void DREMTubesSteppingAction::AuxSteppingAction( const G4Step* step ) {
          volume != fDetConstruction->GetLeakCntdPV() &&
          volume->GetName() != "Preshower_scin" &&
          volume->GetName() != "Preshower_pb" &&
-         volume->GetName() != "leakbox" ) {
+         volume->GetName() != "leakbox" &&
+         volume->GetName().rfind("BL_", 0) != 0 ) {
         fEventAction->Addenergy(edep);
         // Longitudinal-profile study: same volumes as EnergyDepCalo, split into S fibre / C fibre / rest,
         // depth = local z in the Calorimeter frame (module axis) measured from the module front face.
@@ -329,6 +330,16 @@ void DREMTubesSteppingAction::FastSteppingAction( const G4Step* step ) {
                     fOpProcess = dynamic_cast<G4OpBoundaryProcess*>(fCurrentProcess);
                     if (fOpProcess) { theStatus = fOpProcess->GetStatus(); break; }
                 }
+            }
+
+            // Light produced in the C-fibre cladding (only reaches a TIR when /tbgeo/cherAirGap > 0):
+            // follow it through refractions/reflections at the core/cladding interface until
+            // it is trapped by TIR (counted below) or lost (into the gap and the steel tube).
+            if ( fDetConstruction->GetCherAirGap() > 0. &&
+                 (theStatus == FresnelRefraction || theStatus == FresnelReflection) &&
+                 volume->GetName() != "Gap_C_fiber" &&
+                 step->GetTrack()->GetLogicalVolumeAtVertex()->GetName() == "Clad_C_fiber" ) {
+                return;
             }
 
             switch ( theStatus ){

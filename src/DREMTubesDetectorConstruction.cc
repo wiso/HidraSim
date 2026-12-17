@@ -44,6 +44,10 @@
 #include "G4Sphere.hh"
 #include "G4Colour.hh"
 #include "G4TwoVector.hh"
+#include "G4Region.hh"
+#include "G4UIparameter.hh"
+#include <sstream>
+#include <cmath>
 
 //Messenger constructor
 //
@@ -88,6 +92,28 @@ DREMTubesGeoMessenger::DREMTubesGeoMessenger(DREMTubesDetectorConstruction* DetC
     fTowerMapcmd = new G4UIcmdWithAString("/tbgeo/towermap", this);
     fTowerMapcmd->SetParameterName("path",/*omittable=*/false);
     fTowerMapcmd->SetGuidance("Write per-tower geometry map (one row per tower) to the given CSV path");
+    fCherCladIndexcmd = new G4UIcmdWithADouble("/tbgeo/cherCladIndex", this);
+    fCherCladIndexcmd->SetParameterName("n",/*omittable=*/false);
+    fCherCladIndexcmd->SetGuidance("Refractive index of the Cherenkov-fibre cladding (default 1.42; core 1.49 -> NA 0.45).");
+    fCherCladIndexcmd->SetRange("n>1. && n<1.49");
+    fCherAirGapcmd = new G4UIcmdWithADoubleAndUnit("/tbgeo/cherAirGap", this);
+    fCherAirGapcmd->SetParameterName("gap",/*omittable=*/false);
+    fCherAirGapcmd->SetGuidance("Air gap between C-fibre cladding and steel tube (default 0 = none).");
+    fCherAirGapcmd->SetGuidance("With a gap, Cherenkov light produced in the cladding and trapped by total internal");
+    fCherAirGapcmd->SetGuidance("reflection at the cladding/air boundary is counted as signal.");
+    fCherAirGapcmd->SetDefaultUnit("mm");
+    fCherAirGapcmd->SetRange("gap>=0. && gap<0.5");
+    fBeamLineDirectory = new G4UIdirectory("/tbgeo/beamline/");
+    fBeamLineDirectory->SetGuidance("Beam-line material upstream of the calorimeter.");
+    fAddSlabcmd = new G4UIcommand("/tbgeo/beamline/addSlab", this);
+    fAddSlabcmd->SetGuidance("Add a box of material in the world: name material z thickness halfx halfy (lengths in mm,");
+    fAddSlabcmd->SetGuidance("z = centre along the beam axis; the calorimeter front face is at z ~ -1250 mm).");
+    fAddSlabcmd->SetGuidance("Material: NIST name (e.g. G4_MYLAR, G4_PLASTIC_SC_VINYLTOLUENE, G4_Si, G4_Ar, G4_KAPTON).");
+    for (auto [n, t] : {std::pair<const char*, char>{"name",'s'}, {"material",'s'}, {"z",'d'},
+                        {"thickness",'d'}, {"halfx",'d'}, {"halfy",'d'}}) {
+        auto par = new G4UIparameter(n, t, false);
+        fAddSlabcmd->SetParameter(par);
+    }
 }
 
 
@@ -105,6 +131,10 @@ DREMTubesGeoMessenger::~DREMTubesGeoMessenger(){
     delete fRollrotcmd;
     delete fFiberMapcmd;
     delete fTowerMapcmd;
+    delete fCherCladIndexcmd;
+    delete fCherAirGapcmd;
+    delete fAddSlabcmd;
+    delete fBeamLineDirectory;
 }
 
 //Messenger SetNewValue virtual method from base class
@@ -138,6 +168,27 @@ void DREMTubesGeoMessenger::SetNewValue(G4UIcommand* command, G4String newValue)
     else if(command == fTowerMapcmd){
         fDetConstruction->SetTowerMapPath(newValue);
         G4cout<<"tbgeo: per-tower geometry map will be written to "<<newValue<<G4endl;
+    }
+    else if(command == fCherCladIndexcmd){
+        fDetConstruction->SetCherCladIndex(fCherCladIndexcmd->GetNewDoubleValue(newValue));
+        G4cout<<"tbgeo: C-fibre cladding index "<<fDetConstruction->GetCherCladIndex()
+              <<" (NA "<<std::sqrt(1.49*1.49-std::pow(fDetConstruction->GetCherCladIndex(),2))<<")"<<G4endl;
+    }
+    else if(command == fCherAirGapcmd){
+        fDetConstruction->SetCherAirGap(fCherAirGapcmd->GetNewDoubleValue(newValue));
+        G4cout<<"tbgeo: C-fibre cladding/tube air gap "<<fDetConstruction->GetCherAirGap()<<" mm"<<G4endl;
+    }
+    else if(command == fAddSlabcmd){
+        std::istringstream is(newValue);
+        DREMTubesDetectorConstruction::BeamLineSlab b;
+        is >> b.name >> b.material >> b.z >> b.thickness >> b.halfx >> b.halfy;
+        if (is.fail()) {
+            G4Exception("DREMTubesGeoMessenger", "BadSlab", FatalException, ("bad addSlab: "+newValue).c_str());
+        }
+        b.z *= mm; b.thickness *= mm; b.halfx *= mm; b.halfy *= mm;
+        fDetConstruction->AddBeamLineSlab(b);
+        G4cout<<"tbgeo: beam-line slab "<<b.name<<" "<<b.material<<" z="<<b.z<<" mm t="<<b.thickness
+              <<" mm "<<2*b.halfx<<"x"<<2*b.halfy<<" mm"<<G4endl;
     }
 }
 
@@ -347,19 +398,25 @@ G4VPhysicalVolume* DREMTubesDetectorConstruction::DefineVolumes() {
             photonEnergy, absorptionCher, ENTRIES)->SetSpline(true);*/
     CherMaterial -> SetMaterialPropertiesTable(MPTCher);
 
-    G4double rindexCherclad[ENTRIES] =
-        { 1.42, 1.42, 1.42, 1.42,
-          1.42, 1.42, 1.42, 1.42,
-          1.42, 1.42, 1.42, 1.42,
-          1.42, 1.42, 1.42, 1.42,
-          1.42, 1.42, 1.42, 1.42,
-          1.42, 1.42, 1.42, 1.42,
-          1.42, 1.42, 1.42, 1.42,
-          1.42, 1.42, 1.42, 1.42 };
+    G4double rindexCherclad[ENTRIES];
+    for (G4int i = 0; i < ENTRIES; ++i) rindexCherclad[i] = fCherCladIndex; // default 1.42 (/tbgeo/cherCladIndex)
 
     G4MaterialPropertiesTable *MPTCherclad = new G4MaterialPropertiesTable();
     MPTCherclad -> AddProperty("RINDEX", photonEnergy, rindexCherclad, ENTRIES, true);
     CladCherMaterial -> SetMaterialPropertiesTable(MPTCherclad);
+
+    // Air for the optional gap between C-fibre cladding and steel tube (/tbgeo/cherAirGap)
+    G4Material* GapAirMaterial = nullptr;
+    if (fCherAirGap > 0.) {
+        GapAirMaterial = nistManager->BuildMaterialWithNewDensity("FibreGapAir", "G4_AIR",
+                             nistManager->FindOrBuildMaterial("G4_AIR")->GetDensity());
+        G4double rindexAir[ENTRIES];
+        for (G4int i = 0; i < ENTRIES; ++i) rindexAir[i] = 1.0003;
+        auto MPTAir = new G4MaterialPropertiesTable();
+        MPTAir->AddProperty("RINDEX", photonEnergy, rindexAir, ENTRIES, true);
+        GapAirMaterial->SetMaterialPropertiesTable(MPTAir);
+    }
+    fGapAirMaterial = GapAirMaterial;
 
     G4double rindexglass[ENTRIES] =
         { 1.51, 1.51, 1.51, 1.51,
@@ -564,6 +621,24 @@ G4VPhysicalVolume* DREMTubesDetectorConstruction::DefineVolumes() {
                                   0,                // copy number
                                   fCheckOverlaps);  // check overlaps 
 
+    // Beam-line material upstream of the calorimeter (/tbgeo/beamline/addSlab).
+    // Volume names start with "BL_": their energy is not counted in the calorimeter total.
+    for (const auto& b : fBeamLine) {
+        G4Material* mat = nistManager->FindOrBuildMaterial(b.material);
+        if (!mat) mat = G4Material::GetMaterial(b.material);
+        if (!mat) {
+            G4Exception("DREMTubesDetectorConstruction", "BadSlabMaterial", FatalException,
+                        ("unknown material " + b.material).c_str());
+        }
+        auto slabS = new G4Box("BL_" + b.name, b.halfx, b.halfy, b.thickness/2);
+        auto slabLV = new G4LogicalVolume(slabS, mat, "BL_" + b.name);
+        new G4PVPlacement(nullptr, G4ThreeVector(0., 0., b.z), slabLV, "BL_" + b.name,
+                          worldLV, false, 0, true);
+        G4cout << "Beam line: BL_" << b.name << " " << mat->GetName() << " z=" << b.z/mm
+               << " mm t=" << b.thickness/mm << " mm (" << b.thickness/mat->GetRadlen()*100.
+               << "% X0)" << G4endl;
+    }
+
     //Preshower
     //
     if(PreShowerIn)
@@ -684,6 +759,11 @@ G4VPhysicalVolume* DREMTubesDetectorConstruction::DefineVolumes() {
     G4LogicalVolume* CalorimeterLV = new G4LogicalVolume( CalorimeterS,
                                                           defaultMaterial,
                                                           "CalorimeterLV");
+
+    // Region for calorimeter-only production cuts (/run/setCutForRegion Calorimeter <cut>).
+    // Without that command the region inherits the default cuts (no change).
+    auto caloRegion = new G4Region("Calorimeter");
+    caloRegion->AddRootLogicalVolume(CalorimeterLV);
 
     // Modules equipped placement
     //
@@ -1546,7 +1626,8 @@ G4LogicalVolume* DREMTubesDetectorConstruction::constructcherfiber(double tolera
 
     //logic_C_fiber->SetVisAttributes(invisibleAttr);
 
-    G4Tubs* Abs_C_fiber = new G4Tubs("Abs_Cher_fiber", claddingradiusmax, tuberadius, fiberZ/2,0.,2.*pi);
+    const G4double gap = (fGapAirMaterial ? fCherAirGap : 0.);
+    G4Tubs* Abs_C_fiber = new G4Tubs("Abs_Cher_fiber", claddingradiusmax + gap, tuberadius, fiberZ/2,0.,2.*pi);
 
     G4LogicalVolume* logic_Abs_C_fiber = new G4LogicalVolume(Abs_C_fiber,
                                                              absorberMaterial,
@@ -1559,6 +1640,16 @@ G4LogicalVolume* DREMTubesDetectorConstruction::constructcherfiber(double tolera
                                                      false,
                                                      0,
                                                      fCheckOverlaps);
+
+    if (gap > 0.) {
+        // Air gap: the cladding/air boundary traps light produced in the cladding
+        G4Tubs* Gap_C_fiber = new G4Tubs("Gap_C_fiber", claddingradiusmax, claddingradiusmax + gap,
+                                         claddingZ/2, 0., 2.*pi);
+        auto logic_Gap_C_fiber = new G4LogicalVolume(Gap_C_fiber, fGapAirMaterial, "Gap_C_fiber");
+        logic_Gap_C_fiber->SetVisAttributes(invisibleAttr);
+        new G4PVPlacement(0, G4ThreeVector(), logic_Gap_C_fiber, "Gap_C_fiber",
+                          logic_C_fiber, false, 0, fCheckOverlaps);
+    }
 
     G4Tubs* Core_C_fiber = new G4Tubs("Core_C_fiber", 0., coreradius, coreZ/2, 0., 2.*pi);
 

@@ -15,6 +15,7 @@
 #include "G4UIdirectory.hh"
 #include "G4UIcmdWithADoubleAndUnit.hh"
 #include "G4UIcmdWithAString.hh"
+#include "G4UIcmdWithADouble.hh"
 
 //Includers from project files
 //
@@ -41,6 +42,10 @@ class DREMTubesGeoMessenger final : public G4UImessenger {
         G4UIcmdWithADoubleAndUnit *fRollrotcmd;
         G4UIcmdWithAString *fFiberMapcmd;
         G4UIcmdWithAString *fTowerMapcmd;
+        G4UIcmdWithADouble *fCherCladIndexcmd;
+        G4UIcmdWithADoubleAndUnit *fCherAirGapcmd;
+        G4UIdirectory *fBeamLineDirectory;
+        G4UIcommand *fAddSlabcmd;
 
 };
 
