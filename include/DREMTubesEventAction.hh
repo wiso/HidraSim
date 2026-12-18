@@ -63,6 +63,9 @@ class DREMTubesEventAction : public G4UserEventAction {
                            kBalEscGamma, kBalEscEM, kBalEscOther, kBalNuclear,
                            kBalDecay, kBalOther, kBalNTerms };
         void AddBalance(BalanceTerm term, G4double e) { fBalance[term] += e; }
+        //Beam-line material (BL_* volumes): energy in the veto and trigger scintillators
+        void AddBLVetoE(G4double de) { BLVetoE += de; }
+        void AddBLTrigE(G4double de) { BLTrigE += de; }
 
         //Save vectors in ntuple
 	//
@@ -116,6 +119,8 @@ class DREMTubesEventAction : public G4UserEventAction {
         G4double  CherFiberIonizing = 0.;
         G4int     NofCherDet; //Number of Cherenkov p.e. detected
     	G4int     NofScinDet; //Number of Scintillating p.e. detected
+        G4double  BLVetoE = 0.;
+        G4double  BLTrigE = 0.;
         G4double  EnergyDepCalo;  //Energy deposited in the calorimeter (tubes + air of its structure; no invisible energy)
         //G4double  EscapedEnergy; //Energy deposited in leakage absorber
         G4double  EscapedEnergyl; //Energy deposited in leakage lateral absorber

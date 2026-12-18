@@ -159,6 +159,8 @@ void DREMTubesEventAction::BeginOfEventAction(const G4Event*) {
     BackscatterEnergy = 0.;
     PSEnergy = 0.;
     fBalance.fill(0.);
+    BLVetoE = 0.;
+    BLTrigE = 0.;
 
     const auto& geometry = fDetector.GetGeometry();
     const auto sipmChannels = geometry.SiPMChannelCount();
@@ -219,6 +221,8 @@ void DREMTubesEventAction::EndOfEventAction(const G4Event* event) {
     analysisManager->FillNtupleDColumn(ColumnId("AllCherFibers_EnergyDepTotal"), CherFiberTotal);
     analysisManager->FillNtupleDColumn(ColumnId("AllCherFibers_EnergyDepIonizing"), CherFiberIonizing);
     analysisManager->FillNtupleDColumn(ColumnId("PSEnergy"), PSEnergy);
+    analysisManager->FillNtupleDColumn(ColumnId("BLVetoE"), BLVetoE);
+    analysisManager->FillNtupleDColumn(ColumnId("BLTrigE"), BLTrigE);
 
     //Backscattering
     analysisManager->FillNtupleDColumn(ColumnId("BackscatterEnergy"), BackscatterEnergy);    

@@ -90,6 +90,9 @@ DREMTubesRunAction::DREMTubesRunAction( DREMTubesEventAction* eventAction, const
     addD("AllCherFibers_EnergyDepTotal");
     addD("AllCherFibers_EnergyDepIonizing");
     addD("PSEnergy");
+    //Beam-line material (/tbgeo/beamline/addSlab): edep in veto slabs BL_Veto* and trigger scintillators BL_T*_scint (MeV)
+    addD("BLVetoE");
+    addD("BLTrigE");
     
     //Backscattering
     addD("BackscatterEnergy");
