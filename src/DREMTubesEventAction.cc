@@ -170,6 +170,10 @@ void DREMTubesEventAction::BeginOfEventAction(const G4Event*) {
     VecSPMT.assign(activeTowers, 0.);
     VecCPMT.assign(activeTowers, 0.);
     VecTowerE.assign(activeTowers, 0.);
+    VectorSignalsCherClad.assign(sipmChannels, 0.);
+    VectorSignalsCherCoreClad.assign(sipmChannels, 0.);
+    VecCPMTClad.assign(activeTowers, 0.);
+    VecCPMTCoreClad.assign(activeTowers, 0.);
     VecLeakCounter.assign(4*NofLeakCounterLayers+1, 0.);
 
 

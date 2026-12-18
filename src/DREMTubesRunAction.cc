@@ -120,6 +120,11 @@ DREMTubesRunAction::DREMTubesRunAction( DREMTubesEventAction* eventAction, const
     addV("VecSPMT", fEventAction->GetVecSPMT());
     addV("VecCPMT", fEventAction->GetVecCPMT());
     addV("VecLeakCounter", fEventAction->GetVecLeakCounter());
+    //C light trapped in the cladding (non-zero only with /tbgeo/cherAirGap > 0); VectorSignalsCher/VecCPMT = core light
+    addV("VectorSignalsCherClad", fEventAction->GetVectorSignalsCherClad());
+    addV("VectorSignalsCherCoreClad", fEventAction->GetVectorSignalsCherCoreClad());
+    addV("VecCPMTClad", fEventAction->GetVecCPMTClad());
+    addV("VecCPMTCoreClad", fEventAction->GetVecCPMTCoreClad());
 
 }
 

@@ -74,6 +74,11 @@ class DREMTubesEventAction : public G4UserEventAction {
 	std::vector<G4double>& GetVecTowerE() {return VecTowerE;}
 	std::vector<G4double>& GetVecSPMT() {return VecSPMT;}
 	std::vector<G4double>& GetVecCPMT() {return VecCPMT;}
+        //Cherenkov light trapped in the cladding (only with /tbgeo/cherAirGap > 0)
+        std::vector<G4double>& GetVectorSignalsCherClad() {return VectorSignalsCherClad;}
+        std::vector<G4double>& GetVectorSignalsCherCoreClad() {return VectorSignalsCherCoreClad;}
+        std::vector<G4double>& GetVecCPMTClad() {return VecCPMTClad;}
+        std::vector<G4double>& GetVecCPMTCoreClad() {return VecCPMTCoreClad;}
     std::vector<G4double>& GetVecLeakCounter() {return VecLeakCounter;}
 
         //Fill vector of scintillating fibers with energy deposition
@@ -81,7 +86,7 @@ class DREMTubesEventAction : public G4UserEventAction {
         void AddVectorScin(G4double de, G4int fiber);
         //Fill vector of cherenkov fibers with chernekov photoelectrons
         //
-        void AddVectorCher(G4int fiber, G4int n);
+        void AddVectorCher(G4int fiber, G4int n, G4int lightClass = 0);
         //Fill vector of energy in each tower
 	//
 	void AddVecTowerE(G4int TowerID, G4double de);
@@ -90,7 +95,7 @@ class DREMTubesEventAction : public G4UserEventAction {
     	void AddVecSPMT(G4int PMTID, G4double de);
     	//Fill vector of signals in Cherenkov PMTs
         //
-	void AddVecCPMT(G4int PMTID, G4double de);
+	void AddVecCPMT(G4int PMTID, G4double de, G4int lightClass = 0);
     //
     //  Fill leakage counter with deposited energy
     void AddVecLeakCounter(G4int LCID, G4double de);
@@ -140,6 +145,7 @@ class DREMTubesEventAction : public G4UserEventAction {
     	//Vector of PMTs filled with Cherenkov signals
     	//
 	std::vector<G4double> VecCPMT;
+        std::vector<G4double> VectorSignalsCherClad, VectorSignalsCherCoreClad, VecCPMTClad, VecCPMTCoreClad;
     	//Vector of energy deposited in towers
 	//
     	std::vector<G4double> VecTowerE;
@@ -171,8 +177,9 @@ inline void DREMTubesEventAction::AddVectorScin(G4double de, G4int fiber) {
     VectorSignals.at(fiber) += de;
 }
 
-inline void DREMTubesEventAction::AddVectorCher(G4int fiber, G4int n) {
-    VectorSignalsCher.at(fiber) = VectorSignalsCher.at(fiber) + n;
+inline void DREMTubesEventAction::AddVectorCher(G4int fiber, G4int n, G4int lightClass) {
+    auto& v = (lightClass == 1) ? VectorSignalsCherClad : (lightClass == 2) ? VectorSignalsCherCoreClad : VectorSignalsCher;
+    v.at(fiber) = v.at(fiber) + n;
 }
 
 inline void DREMTubesEventAction::AddVecTowerE(G4int TowerID, G4double de) {
@@ -183,8 +190,9 @@ inline void DREMTubesEventAction::AddVecSPMT(G4int PMTID, G4double de) {
     VecSPMT.at(PMTID) += de;
 }
 
-inline void DREMTubesEventAction::AddVecCPMT(G4int PMTID, G4double de) {
-    VecCPMT.at(PMTID) += de;
+inline void DREMTubesEventAction::AddVecCPMT(G4int PMTID, G4double de, G4int lightClass) {
+    auto& v = (lightClass == 1) ? VecCPMTClad : (lightClass == 2) ? VecCPMTCoreClad : VecCPMT;
+    v.at(PMTID) += de;
 }
 
 inline void DREMTubesEventAction::AddVecLeakCounter(G4int LCID, G4double de) {
