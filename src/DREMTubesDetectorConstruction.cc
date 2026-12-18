@@ -45,6 +45,7 @@
 #include "G4Colour.hh"
 #include "G4TwoVector.hh"
 #include "G4Region.hh"
+#include "G4SubtractionSolid.hh"
 #include "G4UIparameter.hh"
 #include <sstream>
 #include <cmath>
@@ -103,15 +104,25 @@ DREMTubesGeoMessenger::DREMTubesGeoMessenger(DREMTubesDetectorConstruction* DetC
     fCherAirGapcmd->SetGuidance("reflection at the cladding/air boundary is counted as signal.");
     fCherAirGapcmd->SetDefaultUnit("mm");
     fCherAirGapcmd->SetRange("gap>=0. && gap<0.5");
+    fCherCladAttcmd = new G4UIcmdWithADoubleAndUnit("/tbgeo/cherCladAttLength", this);
+    fCherCladAttcmd->SetParameterName("att",/*omittable=*/false);
+    fCherCladAttcmd->SetGuidance("Attenuation length of the light produced in the C-fibre cladding (with /tbgeo/cherAirGap > 0).");
+    fCherCladAttcmd->SetGuidance("Default = core C attenuation length (380.9 cm); <= 0: cladding light not counted.");
+    fCherCladAttcmd->SetDefaultUnit("cm");
     fBeamLineDirectory = new G4UIdirectory("/tbgeo/beamline/");
     fBeamLineDirectory->SetGuidance("Beam-line material upstream of the calorimeter.");
     fAddSlabcmd = new G4UIcommand("/tbgeo/beamline/addSlab", this);
-    fAddSlabcmd->SetGuidance("Add a box of material in the world: name material z thickness halfx halfy (lengths in mm,");
+    fAddSlabcmd->SetGuidance("Add a box of material in the world: name material z thickness halfx halfy [x y holeradius] (lengths in mm,");
     fAddSlabcmd->SetGuidance("z = centre along the beam axis; the calorimeter front face is at z ~ -1250 mm).");
     fAddSlabcmd->SetGuidance("Material: NIST name (e.g. G4_MYLAR, G4_PLASTIC_SC_VINYLTOLUENE, G4_Si, G4_Ar, G4_KAPTON).");
     for (auto [n, t] : {std::pair<const char*, char>{"name",'s'}, {"material",'s'}, {"z",'d'},
                         {"thickness",'d'}, {"halfx",'d'}, {"halfy",'d'}}) {
         auto par = new G4UIparameter(n, t, false);
+        fAddSlabcmd->SetParameter(par);
+    }
+    for (auto n : {"x", "y", "holeradius"}) {  // transverse centre and optional central hole
+        auto par = new G4UIparameter(n, 'd', true);
+        par->SetDefaultValue(0.);
         fAddSlabcmd->SetParameter(par);
     }
 }
@@ -133,6 +144,7 @@ DREMTubesGeoMessenger::~DREMTubesGeoMessenger(){
     delete fTowerMapcmd;
     delete fCherCladIndexcmd;
     delete fCherAirGapcmd;
+    delete fCherCladAttcmd;
     delete fAddSlabcmd;
     delete fBeamLineDirectory;
 }
@@ -178,17 +190,23 @@ void DREMTubesGeoMessenger::SetNewValue(G4UIcommand* command, G4String newValue)
         fDetConstruction->SetCherAirGap(fCherAirGapcmd->GetNewDoubleValue(newValue));
         G4cout<<"tbgeo: C-fibre cladding/tube air gap "<<fDetConstruction->GetCherAirGap()<<" mm"<<G4endl;
     }
+    else if(command == fCherCladAttcmd){
+        fDetConstruction->SetCherCladAttLength(fCherCladAttcmd->GetNewDoubleValue(newValue));
+        G4cout<<"tbgeo: C-fibre cladding-light attenuation length "<<fDetConstruction->GetCherCladAttLength()/cm<<" cm"<<G4endl;
+    }
     else if(command == fAddSlabcmd){
         std::istringstream is(newValue);
         DREMTubesDetectorConstruction::BeamLineSlab b;
         is >> b.name >> b.material >> b.z >> b.thickness >> b.halfx >> b.halfy;
+        if (!is.fail()) { G4double x=0., y=0., h=0.; if (is >> x >> y >> h) { b.x=x*mm; b.y=y*mm; b.hole=h*mm; } is.clear(); }
+        if (b.thickness <= 0.) is.setstate(std::ios::failbit);
         if (is.fail()) {
             G4Exception("DREMTubesGeoMessenger", "BadSlab", FatalException, ("bad addSlab: "+newValue).c_str());
         }
         b.z *= mm; b.thickness *= mm; b.halfx *= mm; b.halfy *= mm;
         fDetConstruction->AddBeamLineSlab(b);
         G4cout<<"tbgeo: beam-line slab "<<b.name<<" "<<b.material<<" z="<<b.z<<" mm t="<<b.thickness
-              <<" mm "<<2*b.halfx<<"x"<<2*b.halfy<<" mm"<<G4endl;
+              <<" mm "<<2*b.halfx<<"x"<<2*b.halfy<<" mm at ("<<b.x<<","<<b.y<<") hole r="<<b.hole<<G4endl;
     }
 }
 
@@ -630,9 +648,13 @@ G4VPhysicalVolume* DREMTubesDetectorConstruction::DefineVolumes() {
             G4Exception("DREMTubesDetectorConstruction", "BadSlabMaterial", FatalException,
                         ("unknown material " + b.material).c_str());
         }
-        auto slabS = new G4Box("BL_" + b.name, b.halfx, b.halfy, b.thickness/2);
+        G4VSolid* slabS = new G4Box("BL_" + b.name, b.halfx, b.halfy, b.thickness/2);
+        if (b.hole > 0.) {
+            auto holeS = new G4Tubs("BL_" + b.name + "_hole", 0., b.hole, b.thickness, 0., 2.*pi);
+            slabS = new G4SubtractionSolid("BL_" + b.name, slabS, holeS);
+        }
         auto slabLV = new G4LogicalVolume(slabS, mat, "BL_" + b.name);
-        new G4PVPlacement(nullptr, G4ThreeVector(0., 0., b.z), slabLV, "BL_" + b.name,
+        new G4PVPlacement(nullptr, G4ThreeVector(b.x, b.y, b.z), slabLV, "BL_" + b.name,
                           worldLV, false, 0, true);
         G4cout << "Beam line: BL_" << b.name << " " << mat->GetName() << " z=" << b.z/mm
                << " mm t=" << b.thickness/mm << " mm (" << b.thickness/mat->GetRadlen()*100.

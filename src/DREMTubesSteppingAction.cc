@@ -105,6 +105,11 @@ void DREMTubesSteppingAction::AuxSteppingAction( const G4Step* step ) {
 				  edep );
     }
     	
+    if ( volume->GetName().rfind("BL_", 0) == 0 ) {
+        const G4String& bl = volume->GetName();
+        if ( bl.rfind("BL_Veto", 0) == 0 ) fEventAction->AddBLVetoE( edep );
+        else if ( bl.rfind("BL_T", 0) == 0 && bl.find("_scint") != std::string::npos ) fEventAction->AddBLTrigE( edep );
+    }
     if ( volume->GetName() == "Preshower_scin" || volume->GetName() == "Preshower_pb" ){
         fEventAction->AddPSEnergy( edep );
     }
@@ -353,7 +358,20 @@ void DREMTubesSteppingAction::FastSteppingAction( const G4Step* step ) {
                 G4double distance_to_sipm = fSignalHelper->GetDistanceToSiPM(step);
 
                 // attenuate signal
-                c_signal_pmt = fSignalHelper->AttenuateCSignal(c_signal_pmt, distance_to_sipm);
+                // Light produced in the cladding (only with /tbgeo/cherAirGap > 0) is attenuated
+                // with its own length (/tbgeo/cherCladAttLength; <= 0: not counted).
+                const G4bool cladLight = fDetConstruction->GetCherAirGap() > 0. &&
+                    step->GetTrack()->GetLogicalVolumeAtVertex()->GetName() == "Clad_C_fiber";
+                const G4double cladAtt = fDetConstruction->GetCherCladAttLength();
+                if ( cladLight && cladAtt <= 0. ) {
+                    step->GetTrack()->SetTrackStatus( fStopAndKill );
+                    return;
+                }
+                auto attenuateC = [&](G4int sig) {
+                    return cladLight ? fSignalHelper->AttenuateHelper(sig, distance_to_sipm, cladAtt)
+                                     : fSignalHelper->AttenuateCSignal(sig, distance_to_sipm);
+                };
+                c_signal_pmt = attenuateC(c_signal_pmt);
 
                 TowerID = fDetConstruction->GetTowerID(step->GetPreStepPoint()->GetTouchableHandle()->GetCopyNumber(3));		
                 SiPMTower=fDetConstruction->GetSiPMTower(TowerID);
@@ -364,7 +382,7 @@ void DREMTubesSteppingAction::FastSteppingAction( const G4Step* step ) {
                     // smear signal for SiPMs
                     G4int c_signal_sipm = fSignalHelper->SmearCSignalSiPM();
                     // attenate signal
-                    c_signal_sipm = fSignalHelper->AttenuateCSignal(c_signal_sipm, distance_to_sipm);
+                    c_signal_sipm = attenuateC(c_signal_sipm);
                     
                     SiPMID = fDetConstruction->GetSiPMID(step->GetPreStepPoint()->GetTouchableHandle()->GetCopyNumber(1));
                     fEventAction->AddVectorCher(SiPMTower*NoFibersTower+SiPMID, c_signal_sipm);

@@ -43,6 +43,8 @@ class DREMTubesEventAction : public G4UserEventAction {
         void AddEscapedEnergyl(G4double escapedenergy);
         void AddEscapedEnergyd(G4double escapedenergy);       
         void AddPSEnergy(G4double de);
+        void AddBLVetoE(G4double de) { BLVetoE += de; }
+        void AddBLTrigE(G4double de) { BLTrigE += de; }
 
         //Save vectors in ntuple
 	//
@@ -94,6 +96,7 @@ class DREMTubesEventAction : public G4UserEventAction {
         G4double  EscapedEnergyl; //Energy deposited in leakage lateral absorber
         G4double  EscapedEnergyd; //Energy deposited in leakage longitudinal absorber        
 	G4double  PSEnergy;
+	G4double  BLVetoE, BLTrigE;
         // Primary vertex (world frame, gun plane) and straight-line impact point of the
         // primary on the calorimeter front face, in the calorimeter frame (mm)
         G4double  VertexX;

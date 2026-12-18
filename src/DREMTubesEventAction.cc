@@ -51,6 +51,8 @@ DREMTubesEventAction::DREMTubesEventAction()
     EscapedEnergyl(0.),
     EscapedEnergyd(0.),    
     PSEnergy(0.),
+    BLVetoE(0.),
+    BLTrigE(0.),
     VertexX(0.),
     VertexY(0.),
     ImpactX(0.),
@@ -85,6 +87,8 @@ void DREMTubesEventAction::BeginOfEventAction(const G4Event*) {
     EscapedEnergyl = 0.;
     EscapedEnergyd = 0.;    
     PSEnergy = 0.;
+    BLVetoE = 0.;
+    BLTrigE = 0.;
 
     VectorSignals.clear();
     VectorSignalsCher.clear();
@@ -175,6 +179,8 @@ void DREMTubesEventAction::EndOfEventAction(const G4Event* event) {
     analysisManager->FillNtupleDColumn(15,VertexY);
     analysisManager->FillNtupleDColumn(16,ImpactX);
     analysisManager->FillNtupleDColumn(17,ImpactY);
+    analysisManager->FillNtupleDColumn(18,BLVetoE);
+    analysisManager->FillNtupleDColumn(19,BLTrigE);
     analysisManager->AddNtupleRow();
     //Vector entries in ntuple are automatically filled
 

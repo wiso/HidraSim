@@ -1,0 +1,39 @@
+# TB26 H8 beam-line material upstream of the calorimeter (Ruggero, 2026-12-18).
+# Columns: name material z thickness halfx halfy [holeradius]   (mm)
+# z = slab centre along the beam, relative to the calorimeter front face hit by the beam (z=0), negative = upstream.
+# halfx = horizontal half-width, halfy = vertical half-height. Air everywhere else (world = G4_AIR).
+# ASSUMPTIONS (not documented, chosen for this run): Al box walls 2 mm (upstream + downstream only),
+# Si strip sensors 300 um, trigger scintillators 5 mm, Mylar window 0.2 mm (100x100), veto2 height = width (101),
+# calorimeter-box front wall 2 mm Al limited to 160x160 mm and placed 9-11 mm upstream of the face (tilt clearance).
+#
+# end of vacuum pipe at z=-3942: Mylar window just upstream of it
+Window     G4_MYLAR                     -3942.1  0.2    50    50
+# beam generated at z=-3940 (make_macro --gun-z-face -3940)
+# veto counters with central hole (diameter 20.1 mm)
+Veto1      G4_PLASTIC_SC_VINYLTOLUENE   -3919.5  5      94    102   10.05
+Veto2      G4_PLASTIC_SC_VINYLTOLUENE   -3899.5  15     50.5  50.5  10.05
+# tracker station TR1 (Al box 50 mm long centred at -2780; 2 Si sensors 10x10 cm2, x and y)
+TR1_wallU  G4_Al                        -2804    2      277   150
+TR1_SiX    G4_Si                        -2781    0.3    50    50
+TR1_SiY    G4_Si                        -2779    0.3    50    50
+TR1_wallD  G4_Al                        -2756    2      277   150
+# trigger T1 (Al box -2575..-2557, 82x82; scintillator 50x50)
+T1_wallU   G4_Al                        -2574    2      41    41
+T1_scint   G4_PLASTIC_SC_VINYLTOLUENE   -2566    5      25    25
+T1_wallD   G4_Al                        -2558    2      41    41
+# trigger T2 (Al box -2514..-2496)
+T2_wallU   G4_Al                        -2513    2      41    41
+T2_scint   G4_PLASTIC_SC_VINYLTOLUENE   -2505    5      25    25
+T2_wallD   G4_Al                        -2497    2      41    41
+# tracker TR2 (centre -2207)
+TR2_wallU  G4_Al                        -2231    2      277   150
+TR2_SiX    G4_Si                        -2208    0.3    50    50
+TR2_SiY    G4_Si                        -2206    0.3    50    50
+TR2_wallD  G4_Al                        -2183    2      277   150
+# tracker TR3 (centre -1523)
+TR3_wallU  G4_Al                        -1547    2      277   150
+TR3_SiX    G4_Si                        -1524    0.3    50    50
+TR3_SiY    G4_Si                        -1522    0.3    50    50
+TR3_wallD  G4_Al                        -1499    2      277   150
+# calorimeter box front wall
+CaloWall   G4_Al                        -10      2      80    80

@@ -64,6 +64,8 @@ DREMTubesRunAction::DREMTubesRunAction( DREMTubesEventAction* eventAction )
     analysisManager->CreateNtupleDColumn("VertexY");                        //15
     analysisManager->CreateNtupleDColumn("ImpactX");                        //16 primary impact on front face, calo frame (mm)
     analysisManager->CreateNtupleDColumn("ImpactY");                        //17
+    analysisManager->CreateNtupleDColumn("BLVetoE");                        //18 edep in beam-line veto slabs BL_Veto* (MeV)
+    analysisManager->CreateNtupleDColumn("BLTrigE");                        //19 edep in beam-line trigger scintillators BL_T*_scint (MeV)
     analysisManager->CreateNtupleDColumn("VectorSignals", fEventAction->GetVectorSignals());
     analysisManager->CreateNtupleDColumn("VectorSignalsCher", fEventAction->GetVectorSignalsCher());
     analysisManager->CreateNtupleDColumn("VecTowerE", fEventAction->GetVecTowerE());

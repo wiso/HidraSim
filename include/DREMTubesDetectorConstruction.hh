@@ -103,8 +103,10 @@ class DREMTubesDetectorConstruction : public G4VUserDetectorConstruction {
         G4double GetCherCladIndex() const {return fCherCladIndex;};
         void SetCherAirGap(const G4double& val) {fCherAirGap=val;};
         G4double GetCherAirGap() const {return fCherAirGap;};
+        void SetCherCladAttLength(const G4double& val) {fCherCladAttLength=val;};
+        G4double GetCherCladAttLength() const {return fCherCladAttLength;};
         //Beam-line material upstream of the calorimeter (/tbgeo/beamline/addSlab)
-        struct BeamLineSlab { G4String name, material; G4double z, thickness, halfx, halfy; };
+        struct BeamLineSlab { G4String name, material; G4double z, thickness, halfx, halfy, x{0.}, y{0.}, hole{0.}; };
         void AddBeamLineSlab(const BeamLineSlab& b) {fBeamLine.push_back(b);};
 
 
@@ -164,6 +166,8 @@ class DREMTubesDetectorConstruction : public G4VUserDetectorConstruction {
         G4double fCherCladIndex{1.42};
         //Air gap between C-fibre cladding and steel tube; 0 = no gap (cladding light is lost)
         G4double fCherAirGap{0.};
+        //Attenuation length for light produced in the C-fibre cladding (needs the air gap); <= 0: not counted
+        G4double fCherCladAttLength{380.9*CLHEP::cm};
         //Beam-line slabs placed in the world (names get the prefix "BL_")
         std::vector<BeamLineSlab> fBeamLine;
         G4Material* fGapAirMaterial{nullptr};
