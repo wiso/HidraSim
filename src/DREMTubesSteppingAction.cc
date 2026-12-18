@@ -337,13 +337,20 @@ void DREMTubesSteppingAction::FastSteppingAction( const G4Step* step ) {
                 }
             }
 
-            // Light produced in the C-fibre cladding (only reaches a TIR when /tbgeo/cherAirGap > 0):
-            // follow it through refractions/reflections at the core/cladding interface until
-            // it is trapped by TIR (counted below) or lost (into the gap and the steel tube).
-            if ( fDetConstruction->GetCherAirGap() > 0. &&
+            // With /tbgeo/cherAirGap > 0 the cladding/air boundary also traps light. Photons are then
+            // followed through refractions/reflections at the core/cladding interface (not into the gap)
+            // and counted at the first TIR in one of three classes, filled in separate output vectors:
+            //   core     : produced in the core, TIR at core/cladding       -> VectorSignalsCher / VecCPMT
+            //   clad     : produced in the cladding, any TIR                -> VectorSignalsCherClad / VecCPMTClad
+            //   coreclad : produced in the core, escaped the core NA, TIR at cladding/air
+            //                                                               -> VectorSignalsCherCoreClad / VecCPMTCoreClad
+            // clad and coreclad use /tbgeo/cherCladAttLength (<= 0: not counted, photons killed).
+            const G4bool withGap = fDetConstruction->GetCherAirGap() > 0.;
+            const G4bool bornInClad = withGap &&
+                step->GetTrack()->GetLogicalVolumeAtVertex()->GetName() == "Clad_C_fiber";
+            if ( withGap &&
                  (theStatus == FresnelRefraction || theStatus == FresnelReflection) &&
-                 volume->GetName() != "Gap_C_fiber" &&
-                 step->GetTrack()->GetLogicalVolumeAtVertex()->GetName() == "Clad_C_fiber" ) {
+                 volume->GetName() != "Gap_C_fiber" ) {
                 return;
             }
 
@@ -358,25 +365,24 @@ void DREMTubesSteppingAction::FastSteppingAction( const G4Step* step ) {
                 G4double distance_to_sipm = fSignalHelper->GetDistanceToSiPM(step);
 
                 // attenuate signal
-                // Light produced in the cladding (only with /tbgeo/cherAirGap > 0) is attenuated
-                // with its own length (/tbgeo/cherCladAttLength; <= 0: not counted).
-                const G4bool cladLight = fDetConstruction->GetCherAirGap() > 0. &&
-                    step->GetTrack()->GetLogicalVolumeAtVertex()->GetName() == "Clad_C_fiber";
+                // light class (see above): 0 core, 1 clad, 2 coreclad
+                const G4int lightClass = !withGap ? 0 :
+                    ( bornInClad ? 1 : ( volume->GetName() == "Core_C_fiber" ? 0 : 2 ) );
                 const G4double cladAtt = fDetConstruction->GetCherCladAttLength();
-                if ( cladLight && cladAtt <= 0. ) {
+                if ( lightClass > 0 && cladAtt <= 0. ) {
                     step->GetTrack()->SetTrackStatus( fStopAndKill );
                     return;
                 }
                 auto attenuateC = [&](G4int sig) {
-                    return cladLight ? fSignalHelper->AttenuateHelper(sig, distance_to_sipm, cladAtt)
-                                     : fSignalHelper->AttenuateCSignal(sig, distance_to_sipm);
+                    return lightClass > 0 ? fSignalHelper->AttenuateHelper(sig, distance_to_sipm, cladAtt)
+                                          : fSignalHelper->AttenuateCSignal(sig, distance_to_sipm);
                 };
                 c_signal_pmt = attenuateC(c_signal_pmt);
 
                 TowerID = fDetConstruction->GetTowerID(step->GetPreStepPoint()->GetTouchableHandle()->GetCopyNumber(3));		
                 SiPMTower=fDetConstruction->GetSiPMTower(TowerID);
                 if (SiPMTower == -1){
-                fEventAction->AddVecCPMT( TowerID, c_signal_pmt );}
+                fEventAction->AddVecCPMT( TowerID, c_signal_pmt, lightClass );}
 
                 if(SiPMTower > -1){ 
                     // smear signal for SiPMs
@@ -385,7 +391,7 @@ void DREMTubesSteppingAction::FastSteppingAction( const G4Step* step ) {
                     c_signal_sipm = attenuateC(c_signal_sipm);
                     
                     SiPMID = fDetConstruction->GetSiPMID(step->GetPreStepPoint()->GetTouchableHandle()->GetCopyNumber(1));
-                    fEventAction->AddVectorCher(SiPMTower*NoFibersTower+SiPMID, c_signal_sipm);
+                    fEventAction->AddVectorCher(SiPMTower*NoFibersTower+SiPMID, c_signal_sipm, lightClass);
                 }
                 step->GetTrack()->SetTrackStatus( fStopAndKill );
             }

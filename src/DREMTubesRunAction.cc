@@ -75,6 +75,11 @@ DREMTubesRunAction::DREMTubesRunAction( DREMTubesEventAction* eventAction )
     analysisManager->CreateNtupleDColumn ("VecSliceS", fEventAction->GetVecSliceS());
     analysisManager->CreateNtupleDColumn ("VecSliceC", fEventAction->GetVecSliceC());
     analysisManager->CreateNtupleDColumn ("VecSliceAbs", fEventAction->GetVecSliceAbs());
+    // C light trapped in the cladding (non-zero only with /tbgeo/cherAirGap > 0); VectorSignalsCher/VecCPMT = core light
+    analysisManager->CreateNtupleDColumn ("VectorSignalsCherClad", fEventAction->GetVectorSignalsCherClad());
+    analysisManager->CreateNtupleDColumn ("VectorSignalsCherCoreClad", fEventAction->GetVectorSignalsCherCoreClad());
+    analysisManager->CreateNtupleDColumn ("VecCPMTClad", fEventAction->GetVecCPMTClad());
+    analysisManager->CreateNtupleDColumn ("VecCPMTCoreClad", fEventAction->GetVecCPMTCoreClad());
     analysisManager->FinishNtuple();
       
 }
