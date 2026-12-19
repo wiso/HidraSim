@@ -93,6 +93,17 @@ DREMTubesRunAction::DREMTubesRunAction( DREMTubesEventAction* eventAction, const
     //Beam-line material (/tbgeo/beamline/addSlab): edep in veto slabs BL_Veto* and trigger scintillators BL_T*_scint (MeV)
     addD("BLVetoE");
     addD("BLTrigE");
+    //Truth of the primary at the entry of the tracker planes BL_TR<k>_SiX (world frame, mm; -9999 = not crossed),
+    //direction cosines at TR3 and number of charged tracks entering TR3_SiX
+    addD("TR1X");
+    addD("TR1Y");
+    addD("TR2X");
+    addD("TR2Y");
+    addD("TR3X");
+    addD("TR3Y");
+    addD("TR3DirX");
+    addD("TR3DirY");
+    addI("NChTR3");
     
     //Backscattering
     addD("BackscatterEnergy");

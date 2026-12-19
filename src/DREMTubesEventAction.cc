@@ -161,6 +161,8 @@ void DREMTubesEventAction::BeginOfEventAction(const G4Event*) {
     fBalance.fill(0.);
     BLVetoE = 0.;
     BLTrigE = 0.;
+    for (int k = 0; k < 3; ++k) { TRX[k] = -9999.; TRY[k] = -9999.; }
+    TR3DirX = -9999.; TR3DirY = -9999.; NChTR3 = 0;
 
     const auto& geometry = fDetector.GetGeometry();
     const auto sipmChannels = geometry.SiPMChannelCount();
@@ -227,6 +229,14 @@ void DREMTubesEventAction::EndOfEventAction(const G4Event* event) {
     analysisManager->FillNtupleDColumn(ColumnId("PSEnergy"), PSEnergy);
     analysisManager->FillNtupleDColumn(ColumnId("BLVetoE"), BLVetoE);
     analysisManager->FillNtupleDColumn(ColumnId("BLTrigE"), BLTrigE);
+    //Truth at the beam-line tracker planes (world frame, mm; -9999 = not crossed)
+    for (G4int k = 0; k < 3; ++k) {
+        analysisManager->FillNtupleDColumn(ColumnId("TR" + std::to_string(k+1) + "X"), TRX[k]);
+        analysisManager->FillNtupleDColumn(ColumnId("TR" + std::to_string(k+1) + "Y"), TRY[k]);
+    }
+    analysisManager->FillNtupleDColumn(ColumnId("TR3DirX"), TR3DirX);
+    analysisManager->FillNtupleDColumn(ColumnId("TR3DirY"), TR3DirY);
+    analysisManager->FillNtupleIColumn(ColumnId("NChTR3"), NChTR3);
 
     //Backscattering
     analysisManager->FillNtupleDColumn(ColumnId("BackscatterEnergy"), BackscatterEnergy);    
