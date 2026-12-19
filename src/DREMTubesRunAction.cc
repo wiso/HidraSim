@@ -66,6 +66,16 @@ DREMTubesRunAction::DREMTubesRunAction( DREMTubesEventAction* eventAction )
     analysisManager->CreateNtupleDColumn("ImpactY");                        //17
     analysisManager->CreateNtupleDColumn("BLVetoE");                        //18 edep in beam-line veto slabs BL_Veto* (MeV)
     analysisManager->CreateNtupleDColumn("BLTrigE");                        //19 edep in beam-line trigger scintillators BL_T*_scint (MeV)
+    // Truth of the primary at the entry of the tracker planes BL_TR<k>_SiX (world frame, mm; -9999 = not crossed)
+    analysisManager->CreateNtupleDColumn("TR1X");                           //20
+    analysisManager->CreateNtupleDColumn("TR1Y");                           //21
+    analysisManager->CreateNtupleDColumn("TR2X");                           //22
+    analysisManager->CreateNtupleDColumn("TR2Y");                           //23
+    analysisManager->CreateNtupleDColumn("TR3X");                           //24
+    analysisManager->CreateNtupleDColumn("TR3Y");                           //25
+    analysisManager->CreateNtupleDColumn("TR3DirX");                        //26 direction cosines of the primary at TR3
+    analysisManager->CreateNtupleDColumn("TR3DirY");                        //27
+    analysisManager->CreateNtupleIColumn("NChTR3");                         //28 charged tracks entering TR3_SiX
     analysisManager->CreateNtupleDColumn("VectorSignals", fEventAction->GetVectorSignals());
     analysisManager->CreateNtupleDColumn("VectorSignalsCher", fEventAction->GetVectorSignalsCher());
     analysisManager->CreateNtupleDColumn("VecTowerE", fEventAction->GetVecTowerE());

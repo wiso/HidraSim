@@ -109,6 +109,18 @@ void DREMTubesSteppingAction::AuxSteppingAction( const G4Step* step ) {
         const G4String& bl = volume->GetName();
         if ( bl.rfind("BL_Veto", 0) == 0 ) fEventAction->AddBLVetoE( edep );
         else if ( bl.rfind("BL_T", 0) == 0 && bl.find("_scint") != std::string::npos ) fEventAction->AddBLTrigE( edep );
+        // tracker planes: truth at the entry of BL_TR<k>_SiX
+        if ( bl.rfind("BL_TR", 0) == 0 && bl.find("_SiX") != std::string::npos &&
+             step->GetPreStepPoint()->GetStepStatus() == fGeomBoundary ) {
+            const G4int k = bl[5] - '0';
+            const auto* track = step->GetTrack();
+            if ( track->GetTrackID() == 1 ) {
+                const G4ThreeVector& p = step->GetPreStepPoint()->GetPosition();
+                const G4ThreeVector& d = step->GetPreStepPoint()->GetMomentumDirection();
+                fEventAction->SetTrackerHit(k, p.x(), p.y(), d.x(), d.y());
+            }
+            if ( k == 3 && track->GetDefinition()->GetPDGCharge() != 0. ) fEventAction->AddChargedTR3();
+        }
     }
     if ( volume->GetName() == "Preshower_scin" || volume->GetName() == "Preshower_pb" ){
         fEventAction->AddPSEnergy( edep );

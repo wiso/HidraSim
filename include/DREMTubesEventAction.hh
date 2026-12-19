@@ -45,6 +45,14 @@ class DREMTubesEventAction : public G4UserEventAction {
         void AddPSEnergy(G4double de);
         void AddBLVetoE(G4double de) { BLVetoE += de; }
         void AddBLTrigE(G4double de) { BLTrigE += de; }
+        //Truth at the beam-line tracker planes (entry of BL_TR<k>_SiX, world frame, mm):
+        //primary e+ position at TR1..TR3, direction at TR3, number of charged tracks entering TR3_SiX
+        void SetTrackerHit(G4int k, G4double x, G4double y, G4double dx, G4double dy) {
+            if (k < 1 || k > 3 || TRX[k-1] > -9000.) return;
+            TRX[k-1] = x; TRY[k-1] = y;
+            if (k == 3) { TR3DirX = dx; TR3DirY = dy; }
+        }
+        void AddChargedTR3() { NChTR3 += 1; }
 
         //Save vectors in ntuple
 	//
@@ -102,6 +110,8 @@ class DREMTubesEventAction : public G4UserEventAction {
         G4double  EscapedEnergyd; //Energy deposited in leakage longitudinal absorber        
 	G4double  PSEnergy;
 	G4double  BLVetoE, BLTrigE;
+	G4double  TRX[3]{-9999.,-9999.,-9999.}, TRY[3]{-9999.,-9999.,-9999.}, TR3DirX{-9999.}, TR3DirY{-9999.};
+	G4int     NChTR3{0};
         // Primary vertex (world frame, gun plane) and straight-line impact point of the
         // primary on the calorimeter front face, in the calorimeter frame (mm)
         G4double  VertexX;

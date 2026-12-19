@@ -89,6 +89,8 @@ void DREMTubesEventAction::BeginOfEventAction(const G4Event*) {
     PSEnergy = 0.;
     BLVetoE = 0.;
     BLTrigE = 0.;
+    for (int k = 0; k < 3; ++k) { TRX[k] = -9999.; TRY[k] = -9999.; }
+    TR3DirX = -9999.; TR3DirY = -9999.; NChTR3 = 0;
 
     VectorSignals.clear();
     VectorSignalsCher.clear();
@@ -185,6 +187,13 @@ void DREMTubesEventAction::EndOfEventAction(const G4Event* event) {
     analysisManager->FillNtupleDColumn(17,ImpactY);
     analysisManager->FillNtupleDColumn(18,BLVetoE);
     analysisManager->FillNtupleDColumn(19,BLTrigE);
+    for (int k = 0; k < 3; ++k) {
+        analysisManager->FillNtupleDColumn(20+2*k, TRX[k]);
+        analysisManager->FillNtupleDColumn(21+2*k, TRY[k]);
+    }
+    analysisManager->FillNtupleDColumn(26, TR3DirX);
+    analysisManager->FillNtupleDColumn(27, TR3DirY);
+    analysisManager->FillNtupleIColumn(28, NChTR3);
     analysisManager->AddNtupleRow();
     //Vector entries in ntuple are automatically filled
 
