@@ -11,6 +11,7 @@
 //
 #include "DREMTubesSteppingAction.hh"
 #include "DREMTubesEventAction.hh"
+#include "DREMTubesTrackingAction.hh"
 #include "DREMTubesDetectorConstruction.hh"
 
 //Includers from Geant4
@@ -21,13 +22,27 @@
 #include "G4OpBoundaryProcess.hh"
 #include "G4OpticalPhoton.hh"
 
+//Includers from C++
+//
+#include <cstdlib>
+
+namespace {
+    //e-, e+ or gamma, whatever their origin
+    G4bool IsElectronOrGamma( const G4Step* step ) {
+        const G4int pdg = std::abs( step->GetTrack()->GetParticleDefinition()->GetPDGEncoding() );
+        return pdg == 11 || pdg == 22;
+    }
+}
+
 //Define constructor
 //
 DREMTubesSteppingAction::DREMTubesSteppingAction( DREMTubesEventAction* eventAction,
+						  const DREMTubesTrackingAction* trackingAction,
 						  const DREMTubesDetectorConstruction* detConstruction,
                                                   const G4bool FullOptic)
     : G4UserSteppingAction(),
     fEventAction(eventAction),
+    fTrackingAction(trackingAction),
     fDetConstruction(detConstruction),
     fFullOptic(FullOptic) {
 		
@@ -127,10 +142,17 @@ void DREMTubesSteppingAction::AuxSteppingAction( const G4Step* step ) {
     if ( (isScinFiber || isCherFiber) &&
          step->GetTrack()->GetDefinition() != G4OpticalPhoton::Definition() ) {
         const auto ionizing = edep - step->GetNonIonizingEnergyDeposit();
+        //EM component and e-/e+/gamma part of the AllScint/AllCherFibers_EnergyDepTotal sums
+        const G4bool isEM = fTrackingAction->IsEM();
+        const G4bool isEl = IsElectronOrGamma(step);
         if (isScinFiber) {
             fEventAction->AddScinFiberDeposit(edep, ionizing);
+            if ( isEM ) fEventAction->AddScinEM(edep);
+            if ( isEl ) fEventAction->AddScinEl(edep);
         } else {
             fEventAction->AddCherFiberDeposit(edep, ionizing);
+            if ( isEM ) fEventAction->AddCherEM(edep);
+            if ( isEl ) fEventAction->AddCherEl(edep);
         }
     }
 
@@ -158,7 +180,11 @@ void DREMTubesSteppingAction::AuxSteppingAction( const G4Step* step ) {
          volume->GetName() != "Preshower_scin" &&
          volume->GetName() != "Preshower_pb" &&
          volume->GetName() != "leakbox" &&
-         volume != fDetConstruction->GetBackscatterPV() ) { fEventAction->Addenergy(edep); }
+         volume != fDetConstruction->GetBackscatterPV() ) {
+        fEventAction->Addenergy(edep);
+        if ( fTrackingAction->IsEM() ) fEventAction->AddenergyEM(edep);
+        if ( IsElectronOrGamma(step) ) fEventAction->AddenergyEl(edep);
+    }
    
     if ( step->GetTrack()->GetTrackID() == 1 &&
         step->GetTrack()->GetCurrentStepNumber() == 1){
@@ -293,6 +319,7 @@ void DREMTubesSteppingAction::FastSteppingAction( const G4Step* step ) {
         
         TowerID = fDetConstruction->GetTowerID(step->GetPreStepPoint()->GetTouchableHandle()->GetCopyNumber(3));
         SiPMTower=fDetConstruction->GetSiPMTower(TowerID);
+        const G4bool isEM = fTrackingAction->IsEM();
 
         // two smearing functions, to separate SiPM responses to PMT ones
         // smear signal
@@ -303,7 +330,8 @@ void DREMTubesSteppingAction::FastSteppingAction( const G4Step* step ) {
 
         // add signal to tower
         if(SiPMTower == -1){
-        fEventAction->AddVecSPMT( TowerID, signalhit_pmt ); }
+        fEventAction->AddVecSPMT( TowerID, signalhit_pmt );
+        if ( isEM ) fEventAction->AddScinPeEM( signalhit_pmt ); }
 
         // add signal to SiPM
         if(SiPMTower > -1){ 
@@ -313,11 +341,14 @@ void DREMTubesSteppingAction::FastSteppingAction( const G4Step* step ) {
             signalhit_sipm = fSignalHelper->AttenuateSSignal(signalhit_sipm, distance_to_sipm);
             SiPMID = fDetConstruction->GetSiPMID(step->GetPreStepPoint()->GetTouchableHandle()->GetCopyNumber(1));
             fEventAction->AddVectorScin( signalhit_sipm, SiPMTower*NoFibersTower+SiPMID ); 
+            if ( isEM ) fEventAction->AddScinPeEM( signalhit_sipm );
             }
         }
 
     if ( strstr( Fiber.c_str(), C_fiber.c_str() ) ) //Cherenkov fiber/tube
     { 
+
+        const G4bool isEM = fTrackingAction->IsEM();
 
         if ( step->GetTrack()->GetParticleDefinition() == G4OpticalPhoton::Definition() )
         {
@@ -353,7 +384,8 @@ void DREMTubesSteppingAction::FastSteppingAction( const G4Step* step ) {
                 TowerID = fDetConstruction->GetTowerID(step->GetPreStepPoint()->GetTouchableHandle()->GetCopyNumber(3));		
                 SiPMTower=fDetConstruction->GetSiPMTower(TowerID);
                 if (SiPMTower == -1){
-                fEventAction->AddVecCPMT( TowerID, c_signal_pmt );}
+                fEventAction->AddVecCPMT( TowerID, c_signal_pmt );
+                if ( isEM ) fEventAction->AddCherPeEM( c_signal_pmt );}
 
                 if(SiPMTower > -1){ 
                     // smear signal for SiPMs
@@ -363,6 +395,7 @@ void DREMTubesSteppingAction::FastSteppingAction( const G4Step* step ) {
                     
                     SiPMID = fDetConstruction->GetSiPMID(step->GetPreStepPoint()->GetTouchableHandle()->GetCopyNumber(1));
                     fEventAction->AddVectorCher(SiPMTower*NoFibersTower+SiPMID, c_signal_sipm);
+                    if ( isEM ) fEventAction->AddCherPeEM( c_signal_sipm );
                 }
                 step->GetTrack()->SetTrackStatus( fStopAndKill );
             }

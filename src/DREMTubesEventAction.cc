@@ -95,6 +95,16 @@ void DREMTubesEventAction::BeginOfEventAction(const G4Event*) {
     EscapedEnergyd = 0.;
     BackscatterEnergy = 0.;
     PSEnergy = 0.;
+    EnergyEMProduced = 0.;
+    EnergyDepCaloEM = 0.;
+    EnergyScinEM = 0.;
+    EnergyCherEM = 0.;
+    NofScinDetEM = 0;
+    NofCherDetEM = 0;
+    EnergyDepCaloEl = 0.;
+    EnergyScinEl = 0.;
+    EnergyCherEl = 0.;
+    fNewEvent = true;
 
     VectorSignals.clear();
     VectorSignalsCher.clear();
@@ -160,6 +170,18 @@ void DREMTubesEventAction::EndOfEventAction(const G4Event* event) {
     analysisManager->FillNtupleDColumn(ColumnId("NofPMTCherDet"), NofCherDet);
     analysisManager->FillNtupleDColumn(ColumnId("NofSiPMScinDet"), NofPheSciSiPM);
     analysisManager->FillNtupleDColumn(ColumnId("NofSiPMCherDet"), NofPheCerSiPM);
+
+    //EM component of the shower, and energy deposited by e-, e+, gamma
+    analysisManager->FillNtupleDColumn(ColumnId("EnergyEMProduced"), EnergyEMProduced);
+    analysisManager->FillNtupleDColumn(ColumnId("EnergyDepCaloEM"), EnergyDepCaloEM);
+    analysisManager->FillNtupleDColumn(ColumnId("EnergyScinEM"), EnergyScinEM);
+    analysisManager->FillNtupleDColumn(ColumnId("EnergyCherEM"), EnergyCherEM);
+    analysisManager->FillNtupleDColumn(ColumnId("NofScinDetEM"), NofScinDetEM);
+    analysisManager->FillNtupleDColumn(ColumnId("NofCherDetEM"), NofCherDetEM);
+    analysisManager->FillNtupleDColumn(ColumnId("EnergyDepCaloEl"), EnergyDepCaloEl);
+    analysisManager->FillNtupleDColumn(ColumnId("EnergyScinEl"), EnergyScinEl);
+    analysisManager->FillNtupleDColumn(ColumnId("EnergyCherEl"), EnergyCherEl);
+
     if (fSavePrimaryDirection) {
         const auto* vertex = event->GetPrimaryVertex();
         const auto* primary = vertex ? vertex->GetPrimary() : nullptr;

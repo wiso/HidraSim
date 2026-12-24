@@ -93,6 +93,26 @@ The parameters controlling the simulated detector response are not stored in the
 | `NofSiPMScinDet` | p.e. | Total scintillation signal detected in SiPM-readout fibers. It is the event sum of all entries in `VectorSignals`. |
 | `NofSiPMCherDet` | p.e. | Total Cherenkov signal detected in SiPM-readout fibers. It is the event sum of all entries in `VectorSignalsCher`. |
 
+### Electromagnetic component of the shower
+
+These scalar columns split the variables above into the electromagnetic (EM) component of the shower and the rest. The non-EM part is the difference from the corresponding total.
+
+A track belongs to the EM component if it is a primary e-, e+ or gamma, a gamma, e- or e+ from the decay of a pi0, eta or eta', or a descendant of one of these. Delta rays from hadrons, nuclear de-excitation gammas and electrons from muon decays belong to the non-EM component. The tag is set in `DREMTubesTrackingAction`.
+
+The `El` columns use the particle type of the step instead of its origin: they contain the energy deposited by any e-, e+ or gamma. In a hadronic shower they also include the delta rays of charged hadrons, so they do not measure the EM fraction.
+
+| Variable | Units | Description |
+| --- | --- | --- |
+| `EnergyEMProduced` | MeV | Sum of the kinetic energies, at production, of the particles that start the EM component. For a hadron, `EnergyEMProduced/PrimaryParticleEnergy` is the true EM fraction, independent of leakage. |
+| `EnergyDepCaloEM` | MeV | Part of `EnergyDepCalo` deposited by the EM component. |
+| `EnergyScinEM` | MeV | Part of `AllScintFibers_EnergyDepTotal` deposited by the EM component. |
+| `EnergyCherEM` | MeV | Part of `AllCherFibers_EnergyDepTotal` deposited by the EM component. |
+| `NofScinDetEM` | p.e. | Part of `NofPMTScinDet + NofSiPMScinDet` from the EM component. |
+| `NofCherDetEM` | p.e. | Part of `NofPMTCherDet + NofSiPMCherDet` from the EM component. |
+| `EnergyDepCaloEl` | MeV | Part of `EnergyDepCalo` deposited by e-, e+ and gamma, whatever their origin. |
+| `EnergyScinEl` | MeV | Part of `AllScintFibers_EnergyDepTotal` deposited by e-, e+ and gamma, whatever their origin. |
+| `EnergyCherEl` | MeV | Part of `AllCherFibers_EnergyDepTotal` deposited by e-, e+ and gamma, whatever their origin. |
+
 ### Vector event variables
 
 The vector lengths depend on the geometry selected in `include/DREMTubesGeoPar.hh`. The parameters used by the output vectors are:

@@ -12,6 +12,7 @@
 #include "DREMTubesRunAction.hh"
 #include "DREMTubesEventAction.hh"
 #include "DREMTubesSteppingAction.hh"
+#include "DREMTubesTrackingAction.hh"
 
 //Constructor
 //
@@ -43,7 +44,9 @@ void DREMTubesActionInitialization::Build() const {
     auto eventAction = new DREMTubesEventAction;
     SetUserAction(new DREMTubesRunAction( eventAction, fSavePrimaryDirection ));
     SetUserAction(eventAction);
-    SetUserAction(new DREMTubesSteppingAction(eventAction, fDetConstruction, fFullOptic));
+    auto trackingAction = new DREMTubesTrackingAction(eventAction);
+    SetUserAction(trackingAction);
+    SetUserAction(new DREMTubesSteppingAction(eventAction, trackingAction, fDetConstruction, fFullOptic));
 
 }  
 

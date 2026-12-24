@@ -51,6 +51,23 @@ class DREMTubesEventAction : public G4UserEventAction {
         void AddBackscatterEnergy(G4double energy);
         void AddPSEnergy(G4double de);
 
+        //EM component of the shower (see DREMTubesTrackingAction.hh)
+        //
+        void AddEMProduced(G4double e);//Add energy given to the EM component
+        void AddScinEM(G4double de);   //Same as AddScinFiberDeposit (total), EM component only
+        void AddCherEM(G4double de);   //Same as AddCherFiberDeposit (total), EM component only
+        void AddenergyEM(G4double de); //Same as Addenergy, EM component only
+        void AddScinPeEM(G4int n);     //Add scintillation p.e. (PMT or SiPM)
+        void AddCherPeEM(G4int n);     //Add Cherenkov p.e. (PMT or SiPM)
+        //Energy deposited by e-, e+ and gamma steps, whatever their origin
+        //
+        void AddScinEl(G4double de);
+        void AddCherEl(G4double de);
+        void AddenergyEl(G4double de);
+        //True only the first time it is called in each event
+        //
+        G4bool TakeNewEventFlag();
+
         //Save vectors in ntuple
 	//
         std::vector<G4double>& GetVectorSignals() {return VectorSignals;}
@@ -105,6 +122,16 @@ class DREMTubesEventAction : public G4UserEventAction {
         G4double  EscapedEnergyd; //Energy deposited in leakage longitudinal absorber
         G4double BackscatterEnergy; //Energy from backscattering particles
 	G4double  PSEnergy;
+        G4double  EnergyEMProduced = 0.; //Kinetic energy of the particles starting the EM component
+        G4double  EnergyScinEM = 0.; //AllScintFibers_EnergyDepTotal from the EM component
+        G4double  EnergyCherEM = 0.; //AllCherFibers_EnergyDepTotal from the EM component
+        G4double  EnergyDepCaloEM = 0.; //EnergyDepCalo from the EM component
+        G4double  EnergyScinEl = 0.; //AllScintFibers_EnergyDepTotal deposited by e-, e+, gamma
+        G4double  EnergyCherEl = 0.; //AllCherFibers_EnergyDepTotal deposited by e-, e+, gamma
+        G4double  EnergyDepCaloEl = 0.; //EnergyDepCalo deposited by e-, e+, gamma
+        G4int     NofScinDetEM = 0; //Scintillation p.e. (PMT + SiPM) from the EM component
+        G4int     NofCherDetEM = 0; //Cherenkov p.e. (PMT + SiPM) from the EM component
+        G4bool    fNewEvent = true;
 
         //Vector of SiPMs filled with scintillating signals
     	//
@@ -196,6 +223,21 @@ inline void DREMTubesEventAction::Addenergy(G4double de){
 
 inline void DREMTubesEventAction::AddPSEnergy(G4double de){
     PSEnergy += de;
+}
+
+inline void DREMTubesEventAction::AddEMProduced(G4double e){ EnergyEMProduced += e; }
+inline void DREMTubesEventAction::AddScinEM(G4double de){ EnergyScinEM += de; }
+inline void DREMTubesEventAction::AddCherEM(G4double de){ EnergyCherEM += de; }
+inline void DREMTubesEventAction::AddenergyEM(G4double de){ EnergyDepCaloEM += de; }
+inline void DREMTubesEventAction::AddScinPeEM(G4int n){ NofScinDetEM += n; }
+inline void DREMTubesEventAction::AddCherPeEM(G4int n){ NofCherDetEM += n; }
+inline void DREMTubesEventAction::AddScinEl(G4double de){ EnergyScinEl += de; }
+inline void DREMTubesEventAction::AddCherEl(G4double de){ EnergyCherEl += de; }
+inline void DREMTubesEventAction::AddenergyEl(G4double de){ EnergyDepCaloEl += de; }
+inline G4bool DREMTubesEventAction::TakeNewEventFlag(){
+    const G4bool isNew = fNewEvent;
+    fNewEvent = false;
+    return isNew;
 }
 #endif
 

@@ -24,6 +24,7 @@ class G4OpBoundaryProcess;
 //
 class DREMTubesDetectorConstruction;
 class DREMTubesEventAction;
+class DREMTubesTrackingAction;
 
 //Includers from project files
 //
@@ -35,6 +36,7 @@ class DREMTubesSteppingAction : public G4UserSteppingAction {
         //Constructor
         //
         DREMTubesSteppingAction(DREMTubesEventAction* eventAction,
+                                const DREMTubesTrackingAction* trackingAction,
 				const DREMTubesDetectorConstruction* detConstruction,
                                 const G4bool FullOptic );
         //De-constructor
@@ -62,6 +64,10 @@ class DREMTubesSteppingAction : public G4UserSteppingAction {
     private:
 
         DREMTubesEventAction*  fEventAction;  
+
+        //Tells if the current track belongs to the EM component
+        //
+        const DREMTubesTrackingAction* fTrackingAction;
 
         G4OpBoundaryProcess* fOpProcess;
                 

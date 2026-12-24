@@ -97,6 +97,17 @@ DREMTubesRunAction::DREMTubesRunAction( DREMTubesEventAction* eventAction, const
     addD("NofSiPMScinDet");
     addD("NofSiPMCherDet");
 
+    //EM component of the shower, and energy deposited by e-, e+, gamma
+    addD("EnergyEMProduced");
+    addD("EnergyDepCaloEM");
+    addD("EnergyScinEM");
+    addD("EnergyCherEM");
+    addD("NofScinDetEM");
+    addD("NofCherDetEM");
+    addD("EnergyDepCaloEl");
+    addD("EnergyScinEl");
+    addD("EnergyCherEl");
+
     //Vector columns (filled automatically)
     addV("VectorSignals", fEventAction->GetVectorSignals());
     addV("VectorSignalsCher", fEventAction->GetVectorSignalsCher());
