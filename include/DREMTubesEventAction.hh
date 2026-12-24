@@ -27,6 +27,7 @@ class DREMTubesEventAction : public G4UserEventAction {
         //Constructor
         //
         DREMTubesEventAction();
+        void SetSavePrimaryDirection(G4bool value) { fSavePrimaryDirection = value; }
         //De-constructor
         //
         virtual ~DREMTubesEventAction();
@@ -87,6 +88,7 @@ class DREMTubesEventAction : public G4UserEventAction {
     //
 
     private:
+        G4bool fSavePrimaryDirection = false;
         G4double  ScinFiberTotal = 0.;
         G4double  ScinFiberIonizing = 0.;
         G4double  CherFiberTotal = 0.;
