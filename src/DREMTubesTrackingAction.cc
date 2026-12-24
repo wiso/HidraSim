@@ -52,6 +52,15 @@ void DREMTubesTrackingAction::PreUserTrackingAction( const G4Track* track ) {
         fMesonTracks.clear();
     }
 
+    //A track suspended by a process that tracks its secondaries first
+    //(scintillation, see DREMTubesOpticalPhysics) passes here again when
+    //it resumes: keep its tag and do not count it twice in EnergyEMProduced
+    //
+    if ( Test( fEMTracks, id ) ) {
+        fIsEM = true;
+        return;
+    }
+
     fIsEM = Test( fEMTracks, parent );
 
     //Optical photons inherit the tag of the parent and have no secondaries
