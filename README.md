@@ -155,6 +155,28 @@ The parameters controlling the simulated detector response are not stored in the
 | `RunID` | dimensionless | Geant4 run number (0 for the first `/run/beamOn` of the job, then 1, 2, ...). It is also the `<runID>` in the output file name. |
 | `EventID` | dimensionless | Geant4 event number inside the run (0, 1, ..., N-1). It restarts from 0 at each `/run/beamOn`. |
 | `RandomSeed` | dimensionless | First seed of the master random engine for the run, i.e. the first value given with `/random/setSeeds` (stored as a double, exact up to 2^53). (`RandomSeed`, `RunID`, `EventID`) identifies each event after the outputs of several jobs are merged with `hadd`, provided that the first seed is different for every job; it stays the same for all the runs of a job unless the macro sets new seeds. Rerunning the job with the same macro reproduces the event, also with a different number of threads. |
+| `EBal_DepositedAir` | MeV | Energy deposited outside `EnergyDepCalo`, `PSEnergy` and `VecLeakCounter`: world air (including the air in front of the calorimeter), truth-leakage absorbers and backscattering plane. |
+| `EBal_Neutrinos` | MeV | Energy of neutrinos leaving the setup (truth-leakage absorbers, backscattering plane or world boundary). |
+| `EBal_EscMuons` | MeV | Total energy of muons leaving the setup. |
+| `EBal_EscNeutrons` | MeV | Kinetic energy of neutrons leaving the setup (anti-neutrons: K + m_n + m_p). |
+| `EBal_EscPhotons` | MeV | Energy of photons leaving the setup. |
+| `EBal_EscElectrons` | MeV | Electrons (kinetic energy) and positrons (kinetic energy + 2 m_e) leaving the setup. |
+| `EBal_EscHadrons` | MeV | Other particles leaving the setup (protons, pions, kaons, ions, ...), with the available energy defined below. |
+| `EBal_NuclearBinding` | MeV | Energy lost in hadronic interactions: nuclear binding energy and nuclear excitation not given to secondaries (e.g. a pi- absorbed at rest). Negative when energy is released (e.g. neutron capture). |
+| `EBal_Decays` | MeV | Energy balance of decays: -m_e per mu+ decay (the positron later annihilates with an atomic electron), +m_e per mu- decay, +1.29 MeV per hyperon decay to a neutron; ~0 otherwise. |
+| `EBal_Other` | MeV | Remainder (electromagnetic processes, neutron time cut `nKiller`, numerical). Expected ~0. |
+
+#### Energy balance
+
+The `EBal_*` columns close the energy conservation event by event with direct terms. For every step the stepping action computes: available energy before = available energy after + energy deposited + available energy of the secondaries + mismatch, and assigns the mismatch to the process that limited the step (hadronic, decay, other). The available energy is the kinetic energy for nucleons, nuclei and electrons, K + m - m_p for hyperons, K + m + |B| m_p for antibaryons and antinuclei, K + 2 m_e for positrons and the total energy for all other particles. Optical photons are ignored. Summed over the event:
+
+```
+EnergyDepCalo + PSEnergy + sum(VecLeakCounter) + sum(EBal_*) = PrimaryParticleEnergy + m_extra
+```
+
+with `m_extra` = available energy - K of the primary: 2 m_e for a positron, the mass for mesons and muons, m + |B| m_p for antibaryons, m - m_p for hyperons, 0 for electrons, protons and neutrons. The closure is at the 1e-6 level: `EnergyDepCalo` also contains the energy deposited by optical photons (about 20 keV for a 20 GeV shower), which Geant4 does not take from the parent particle (issue #44). The formula assumes one primary particle per event, because `PrimaryParticleEnergy` describes only the first one.
+
+`EBal_Esc*` and `EBal_Neutrinos` describe the same escaping particles as `EscapedEnergyl`, `EscapedEnergyd` and `BackscatterEnergy` (which use the kinetic energy and do not see tracks leaving through the world boundary): do not add the two sets together.
 
 ### Vector event variables
 
