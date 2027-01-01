@@ -39,6 +39,7 @@ class DREMTubesGeoMessenger final : public G4UImessenger {
         G4UIcmdWithADoubleAndUnit *fYshiftcmd;
         G4UIcmdWithADoubleAndUnit *fOrzrotcmd;
         G4UIcmdWithADoubleAndUnit *fVerrotcmd;
+        G4UIcmdWithADoubleAndUnit *fRollrotcmd;
         G4UIcmdWithAString *fFiberMapcmd;
         G4UIcmdWithAString *fTowerMapcmd;
 
