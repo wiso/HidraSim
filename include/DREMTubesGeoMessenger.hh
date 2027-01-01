@@ -45,6 +45,8 @@ class DREMTubesGeoMessenger final : public G4UImessenger {
         G4UIcmdWithADouble *fCherCladIndexcmd;
         G4UIcmdWithADoubleAndUnit *fCherAirGapcmd;
         G4UIcmdWithADoubleAndUnit *fCherCladAttcmd;
+        G4UIcmdWithADoubleAndUnit *fSAttcmd;
+        G4UIcmdWithADoubleAndUnit *fCAttcmd;
         G4UIdirectory *fBeamLineDirectory;
         G4UIcommand *fAddSlabcmd;
 

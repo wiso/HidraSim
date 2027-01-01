@@ -11,6 +11,7 @@
 //
 #include "DREMTubesDetectorConstruction.hh"
 #include "DREMTubesGeoMessenger.hh"
+#include "DREMTubesSignalHelper.hh"
 
 //Includers from Geant4
 //
@@ -109,6 +110,16 @@ DREMTubesGeoMessenger::DREMTubesGeoMessenger(DREMTubesDetectorConstruction* DetC
     fCherCladAttcmd->SetGuidance("Attenuation length of the light produced in the C-fibre cladding (with /tbgeo/cherAirGap > 0).");
     fCherCladAttcmd->SetGuidance("Default = core C attenuation length (380.9 cm); <= 0: cladding light not counted.");
     fCherCladAttcmd->SetDefaultUnit("cm");
+    fSAttcmd = new G4UIcmdWithADoubleAndUnit("/tbgeo/sAttLength", this);
+    fSAttcmd->SetParameterName("att",/*omittable=*/false);
+    fSAttcmd->SetGuidance("Attenuation length of the light in the scintillating fibres (default 367 cm, TB24).");
+    fSAttcmd->SetGuidance("<= 0: no attenuation.");
+    fSAttcmd->SetDefaultUnit("cm");
+    fCAttcmd = new G4UIcmdWithADoubleAndUnit("/tbgeo/cAttLength", this);
+    fCAttcmd->SetParameterName("att",/*omittable=*/false);
+    fCAttcmd->SetGuidance("Attenuation length of the light in the Cherenkov fibre core (default 380.9 cm, TB24).");
+    fCAttcmd->SetGuidance("<= 0: no attenuation. Cladding light keeps /tbgeo/cherCladAttLength.");
+    fCAttcmd->SetDefaultUnit("cm");
     fBeamLineDirectory = new G4UIdirectory("/tbgeo/beamline/");
     fBeamLineDirectory->SetGuidance("Beam-line material upstream of the calorimeter.");
     fAddSlabcmd = new G4UIcommand("/tbgeo/beamline/addSlab", this);
@@ -145,6 +156,8 @@ DREMTubesGeoMessenger::~DREMTubesGeoMessenger(){
     delete fCherCladIndexcmd;
     delete fCherAirGapcmd;
     delete fCherCladAttcmd;
+    delete fSAttcmd;
+    delete fCAttcmd;
     delete fAddSlabcmd;
     delete fBeamLineDirectory;
 }
@@ -193,6 +206,16 @@ void DREMTubesGeoMessenger::SetNewValue(G4UIcommand* command, G4String newValue)
     else if(command == fCherCladAttcmd){
         fDetConstruction->SetCherCladAttLength(fCherCladAttcmd->GetNewDoubleValue(newValue));
         G4cout<<"tbgeo: C-fibre cladding-light attenuation length "<<fDetConstruction->GetCherCladAttLength()/cm<<" cm"<<G4endl;
+    }
+    else if(command == fSAttcmd){
+        DREMTubesSignalHelper::Instance()->SetSAttenuationLength(fSAttcmd->GetNewDoubleValue(newValue));
+        G4double l = DREMTubesSignalHelper::Instance()->GetSAttenuationLength();
+        G4cout<<"tbgeo: S-fibre attenuation length "<<(l > 0. ? std::to_string(l/cm)+" cm" : std::string("off"))<<G4endl;
+    }
+    else if(command == fCAttcmd){
+        DREMTubesSignalHelper::Instance()->SetCAttenuationLength(fCAttcmd->GetNewDoubleValue(newValue));
+        G4double l = DREMTubesSignalHelper::Instance()->GetCAttenuationLength();
+        G4cout<<"tbgeo: C-fibre core attenuation length "<<(l > 0. ? std::to_string(l/cm)+" cm" : std::string("off"))<<G4endl;
     }
     else if(command == fAddSlabcmd){
         std::istringstream is(newValue);

@@ -82,6 +82,10 @@ def main():
                     help="mm, air gap between C-fibre cladding and tube (/tbgeo/cherAirGap): collects cladding light")
     ap.add_argument("--clad-att", type=float, default=None,
                     help="cm, attenuation length of cladding light (/tbgeo/cherCladAttLength; 0 = not counted)")
+    ap.add_argument("--s-att", type=float, default=None,
+                    help="cm, attenuation length in the S fibres (/tbgeo/sAttLength; 0 = no attenuation; default 367)")
+    ap.add_argument("--c-att", type=float, default=None,
+                    help="cm, attenuation length in the C fibre core (/tbgeo/cAttLength; 0 = no attenuation; default 380.9)")
     ap.add_argument("--beamline", default=None,
                     help="file with beam-line slabs, one per line: name material z thickness halfx halfy [holeradius] (mm); "
                          "z = slab centre along the beam, relative to the calorimeter front face hit by the beam line "
@@ -110,6 +114,10 @@ def main():
         roll += f"/tbgeo/cherAirGap {a.air_gap:g} mm\n"
     if a.clad_att is not None:
         roll += f"/tbgeo/cherCladAttLength {a.clad_att:g} cm\n"
+    if a.s_att is not None:
+        roll += f"/tbgeo/sAttLength {a.s_att:g} cm\n"
+    if a.c_att is not None:
+        roll += f"/tbgeo/cAttLength {a.c_att:g} cm\n"
     if a.beamline:
         for line in open(a.beamline):
             line = line.split("#")[0].strip()
