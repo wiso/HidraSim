@@ -97,11 +97,12 @@ void DREMTubesSteppingAction::EnergyBalance( const G4Step* step, G4TrackStatus s
     const G4double edep = step->GetTotalEnergyDeposit();
 
     //deposits not already in EnergyDepCalo, PSEnergy or VecLeakCounter:
-    //world air, truth absorbers, backscatter disc (same volumes excluded in AuxSteppingAction)
+    //world air, truth absorbers, backscatter disc, beam-line slabs BL_* (same volumes excluded in AuxSteppingAction)
     const G4bool inAir = volume == fDetConstruction->GetWorldPV() ||
                          volume == fDetConstruction->GetLeakCntlPV() ||
                          volume == fDetConstruction->GetLeakCntdPV() ||
-                         volume == fDetConstruction->GetBackscatterPV();
+                         volume == fDetConstruction->GetBackscatterPV() ||
+                         volume->GetName().rfind("BL_", 0) == 0;
 
     if ( inAir ) fEventAction->AddBalance( DREMTubesEventAction::kBalEdepAir, edep );
 

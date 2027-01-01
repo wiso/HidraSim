@@ -155,7 +155,7 @@ The parameters controlling the simulated detector response are not stored in the
 | `RunID` | dimensionless | Geant4 run number (0 for the first `/run/beamOn` of the job, then 1, 2, ...). It is also the `<runID>` in the output file name. |
 | `EventID` | dimensionless | Geant4 event number inside the run (0, 1, ..., N-1). It restarts from 0 at each `/run/beamOn`. |
 | `RandomSeed` | dimensionless | First seed of the master random engine for the run, i.e. the first value given with `/random/setSeeds` (stored as a double, exact up to 2^53). (`RandomSeed`, `RunID`, `EventID`) identifies each event after the outputs of several jobs are merged with `hadd`, provided that the first seed is different for every job; it stays the same for all the runs of a job unless the macro sets new seeds. Rerunning the job with the same macro reproduces the event, also with a different number of threads. |
-| `EBal_DepositedAir` | MeV | Energy deposited outside `EnergyDepCalo`, `PSEnergy` and `VecLeakCounter`: world air (including the air in front of the calorimeter), truth-leakage absorbers and backscattering plane. |
+| `EBal_DepositedAir` | MeV | Energy deposited outside `EnergyDepCalo`, `PSEnergy` and `VecLeakCounter`: world air (including the air in front of the calorimeter), truth-leakage absorbers, backscattering plane and beam-line slabs `BL_*` (`/tbgeo/beamline/addSlab`; `BLVetoE` and `BLTrigE` are a subset). |
 | `EBal_Neutrinos` | MeV | Energy of neutrinos leaving the setup (truth-leakage absorbers, backscattering plane or world boundary). |
 | `EBal_EscMuons` | MeV | Total energy of muons leaving the setup. |
 | `EBal_EscNeutrons` | MeV | Kinetic energy of neutrons leaving the setup (anti-neutrons: K + m_n + m_p). |
