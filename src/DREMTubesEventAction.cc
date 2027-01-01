@@ -36,8 +36,6 @@
 DREMTubesEventAction::DREMTubesEventAction(const DREMTubesDetectorConstruction& detector)
     : G4UserEventAction(),
     fDetector(detector),
-    EnergyScin(0.),
-    EnergyCher(0.),
     NofCherDet(0),
     NofScinDet(0),
     EnergyDepCalo(0.),
@@ -79,8 +77,10 @@ void DREMTubesEventAction::BeginOfEventAction(const G4Event*) {
 
     //Initialize data memebers at begin of each event
     //
-    EnergyScin = 0.;
-    EnergyCher = 0.;
+    ScinFiberTotal = 0.;
+    ScinFiberIonizing = 0.;
+    CherFiberTotal = 0.;
+    CherFiberIonizing = 0.;
     NofCherDet = 0;
     NofScinDet = 0;
     EnergyDepCalo = 0.;
@@ -138,8 +138,10 @@ void DREMTubesEventAction::EndOfEventAction(const G4Event* event) {
 
     //Energy deposited (truth level)
     analysisManager->FillNtupleDColumn(ColumnId("EnergyDepCalo"), EnergyDepCalo);
-    analysisManager->FillNtupleDColumn(ColumnId("EnergyScin"), EnergyScin);
-    analysisManager->FillNtupleDColumn(ColumnId("EnergyCher"), EnergyCher);
+    analysisManager->FillNtupleDColumn(ColumnId("AllScintFibers_EnergyDepTotal"), ScinFiberTotal);
+    analysisManager->FillNtupleDColumn(ColumnId("AllScintFibers_EnergyDepIonizing"), ScinFiberIonizing);
+    analysisManager->FillNtupleDColumn(ColumnId("AllCherFibers_EnergyDepTotal"), CherFiberTotal);
+    analysisManager->FillNtupleDColumn(ColumnId("AllCherFibers_EnergyDepIonizing"), CherFiberIonizing);
     analysisManager->FillNtupleDColumn(ColumnId("PSEnergy"), PSEnergy);
 
     //Backscattering
