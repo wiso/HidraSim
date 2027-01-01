@@ -24,8 +24,9 @@ class DREMTubesSignalHelper {
 		const G4double fScinPEPerMeV = 9.5;
 		const G4double fCherPEPerPhoton = 0.153;
 		static constexpr G4double fk_B = 0.126 * CLHEP::mm / CLHEP::MeV;
-		const G4double fSAttenuationLength = 367.0*CLHEP::cm; // from TB24 data
-		const G4double fCAttenuationLength = 380.9*CLHEP::cm; // from TB24 data
+		// Defaults from TB24 data; set with /tbgeo/sAttLength, /tbgeo/cAttLength (<= 0: no attenuation)
+		G4double fSAttenuationLength = 367.0*CLHEP::cm;
+		G4double fCAttenuationLength = 380.9*CLHEP::cm;
 		//const G4double fSAttenuationLength = 191.6*CLHEP::cm; // from TB23 data
 		//const G4double fCAttenuationLength = 388.9*CLHEP::cm; // from TB23 data
 
@@ -61,6 +62,11 @@ class DREMTubesSignalHelper {
 		G4int AttenuateSSignal(const G4int& signal, const G4double& distance);
 
 		G4int AttenuateCSignal(const G4int& signal, const G4double& distance);
+
+		void SetSAttenuationLength(G4double l) {fSAttenuationLength = l;}
+		void SetCAttenuationLength(G4double l) {fCAttenuationLength = l;}
+		G4double GetSAttenuationLength() const {return fSAttenuationLength;}
+		G4double GetCAttenuationLength() const {return fCAttenuationLength;}
 
 };
 

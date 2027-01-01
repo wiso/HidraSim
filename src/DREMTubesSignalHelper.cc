@@ -94,6 +94,7 @@ G4double DREMTubesSignalHelper::GetDistanceToSiPM(const G4Step* step) {
 
 //Define AttenuateHelper() method
 G4int DREMTubesSignalHelper::AttenuateHelper(const G4int& signal, const G4double& distance, const G4double& attenuation_length) {
+    if (attenuation_length <= 0.) return signal;  // attenuation switched off
     double probability_of_survival = exp(-distance/attenuation_length);
 
     G4int survived_photons = 0;
