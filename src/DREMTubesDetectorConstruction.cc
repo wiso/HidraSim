@@ -848,9 +848,6 @@ G4VPhysicalVolume* DREMTubesDetectorConstruction::DefineVolumes() {
     //   /run/setCutForRegion Calorimeter <value> <unit>
     // Without that command the region uses the default cuts, so nothing changes.
     auto caloRegion = G4RegionStore::GetInstance()->FindOrCreateRegion("Calorimeter");
-    // Region for calorimeter-only production cuts (/run/setCutForRegion Calorimeter <cut>).
-    // Without that command the region inherits the default cuts (no change).
-    auto caloRegion = new G4Region("Calorimeter");
     caloRegion->AddRootLogicalVolume(CalorimeterLV);
 
     // Modules equipped placement
